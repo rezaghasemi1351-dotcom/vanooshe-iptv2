@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Vanooshe IPTV</title>
+<style>
+/* Vanooshe IPTV - Android TV 6 (old WebView safe: no CSS variables, no grid, no gap) */
+html{font-size:1.22vw}
+html,body{margin:0;padding:0;width:100%;height:100%;background:#0b1422;color:#fff;overflow:hidden;
+  font-family:"Segoe UI",Roboto,"Droid Sans",Tahoma,Arial,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+#app{position:absolute;left:0;top:0;right:0;bottom:0}
+
+/* ---------- video: 3/4 width x 3/4 height of the main area ---------- */
+#videoWrap{position:absolute;left:0;top:0;width:75%;height:calc((100% - 3.4rem) * 0.75);background:#000;overflow:hidden}
+#v{position:absolute;left:0;top:0;width:100%;height:100%;background:#000}
+#vmsg{unicode-bidi:plaintext;position:absolute;left:0;right:0;top:45%;text-align:center;color:#96a0b2;font-size:1.3rem;padding:0 2rem}
+#nameTag{position:absolute;left:.8rem;top:.6rem;color:#46ff64;font-size:.95rem;font-weight:bold;background:rgba(0,0,0,.72);
+  padding:.15rem .6rem;border-radius:.3rem;display:none;max-width:90%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#osd{position:absolute;left:.8rem;top:2.6rem;color:#46ff64;font-size:1.5rem;font-weight:bold;background:rgba(0,0,0,.72);
+  padding:.25rem .8rem;border-radius:.4rem;display:none;max-width:90%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- quality bar ---------- */
+#qualBar{position:absolute;left:0;width:75%;top:calc((100% - 3.4rem) * 0.75);height:3.2rem;background:#0b1422;
+  padding:.3rem .5rem;display:none;white-space:nowrap;overflow:hidden}
+#qualBar .cap{display:inline-block;color:#96a0b2;font-size:.9rem;margin:0 .4rem;vertical-align:middle}
+
+/* ---------- control area ---------- */
+#ctl{position:absolute;left:0;width:75%;bottom:3.4rem;top:calc((100% - 3.4rem) * 0.75);background:#0b1422;
+  padding:.35rem .5rem;overflow-y:auto;overflow-x:hidden}
+#ctl.hasq{top:calc((100% - 3.4rem) * 0.75 + 3.2rem)}
+.grp{margin-bottom:.25rem;line-height:0}
+.grp .btn,.grp .chip{line-height:normal}
+
+.btn{display:inline-block;min-width:5rem;height:2.2rem;margin:.14rem .18rem;padding:0 .8rem;color:#fff;font-size:.88rem;font-weight:bold;
+  font-family:inherit;border:2px solid #8793a8;border-radius:.6rem;cursor:pointer;outline:none;vertical-align:top;
+  background:linear-gradient(#4a5568,#1a1f2b);box-shadow:0 .2rem 0 rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.25);
+  text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-appearance:none}
+.btn.on{background:linear-gradient(#2f6fd0,#14418f);border-color:#6fb4ff}
+.btn:focus,.btn.fcs{background:linear-gradient(#4aa3ff,#1456c4);border-color:#fff;box-shadow:0 .2rem 0 rgba(0,0,0,.55),0 0 .8rem rgba(74,163,255,.8)}
+.btn.qb{min-width:4.2rem;height:2.2rem;margin:0 .22rem}
+.btn.qb.cur{background:linear-gradient(#2fa35a,#146b33);border-color:#8dffb0}
+.btn.qb.cur:focus{background:linear-gradient(#4aa3ff,#1456c4);border-color:#fff}
+.btn.tab{min-width:0;width:19%;margin:.1rem .5%;padding:0 .2rem;height:2.1rem;font-size:.8rem}
+
+.chip{display:inline-block;margin:.14rem .18rem;white-space:nowrap}
+.chip .btn{margin:0}
+.chip .btn.cm{min-width:8.4rem;max-width:8.4rem;border-top-right-radius:0;border-bottom-right-radius:0;border-right-width:1px;text-align:left}
+.chip .btn.lk{min-width:3rem;padding:0 .2rem;border-top-left-radius:0;border-bottom-left-radius:0;border-left-width:1px;font-size:.78rem}
+
+/* ---------- side panel ---------- */
+#side{position:absolute;left:75%;top:0;width:25%;bottom:3.4rem;background:#0b1422;border-left:1px solid #1d2a3d}
+.srow{height:2.9rem;padding:.35rem .5rem 0;white-space:nowrap}
+.srow .lab{display:inline-block;width:4.8rem;color:#96a0b2;font-size:.8rem;vertical-align:middle}
+.spin,#q,#qg{display:inline-block;width:calc(100% - 5rem);height:2.3rem;vertical-align:middle;background:#121a26;color:#fff;font-size:1rem;
+  border:2px solid #2a3a52;border-radius:.4rem;padding:0 .6rem;line-height:2.1rem;outline:none;font-family:inherit;
+  overflow:hidden;text-overflow:ellipsis}
+.spin.fcs,#q:focus,#qg:focus{border-color:#4aa3ff;background:#15305c;box-shadow:0 0 .7rem rgba(74,163,255,.7)}
+#favTabs{height:2.4rem;padding:.15rem .3rem;white-space:nowrap}
+#list{position:absolute;left:0;right:2.2rem;top:14.3rem;bottom:0;background:#07101d;overflow:hidden;outline:none;border-top:2px solid transparent}
+#list.fcs{border-top-color:#4aa3ff}
+#listInner{position:absolute;left:0;right:0;top:0}
+.row{position:absolute;left:0;right:0;height:2.6rem;line-height:2.6rem;padding:0 .5rem 0 .5rem;white-space:nowrap;overflow:hidden;font-size:.98rem}
+.row.alt{background:#0b1626}
+.row.sel{background:linear-gradient(#3482eb,#144caa)}
+#list:not(.fcs) .row.sel{background:linear-gradient(#27456f,#1a2e4c)}
+.row .lg{display:inline-block;width:1.7rem;height:1.7rem;margin-right:.55rem;vertical-align:middle;background:rgba(255,255,255,.1);border-radius:.2rem;
+  object-fit:contain}
+.row .nm{unicode-bidi:plaintext;display:inline-block;vertical-align:middle;max-width:64%;overflow:hidden;text-overflow:ellipsis}
+.row .gp{position:absolute;right:.5rem;top:0;color:#96a0b2;font-size:.8rem;max-width:30%;overflow:hidden;text-overflow:ellipsis}
+.row.sel .gp{color:#fff}
+.row.bad .nm{color:#ff6e6e}
+.row.fv .nm:before{content:"★ "}
+.row.bad .nm:before{content:"✗ "}
+.row.fv.bad .nm:before{content:"★ ✗ "}
+.row.playing .nm{color:#46ff64}
+
+/* ---------- bottom bars ---------- */
+#status{unicode-bidi:plaintext;position:absolute;left:0;right:0;bottom:1.7rem;height:1.7rem;line-height:1.7rem;padding:0 .8rem;background:#050a12;color:#96a0b2;font-size:.85rem;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#netBar{position:absolute;left:0;right:0;bottom:0;height:1.7rem;line-height:1.7rem;padding:0 .8rem;background:#03070d;white-space:nowrap;overflow:hidden}
+.nb{display:inline-block;direction:ltr;text-align:left;overflow:hidden;white-space:nowrap;color:#78e196;font-size:.82rem;font-weight:bold;vertical-align:top}
+#nb0{width:10rem}#nb1{width:14.5rem}#nb2{width:19rem}#nb3{width:19rem}#nb4{width:21rem}
+
+/* ---------- modal ---------- */
+#modal{position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.72);display:none}
+#mbox{position:absolute;left:20%;right:20%;top:12%;max-height:76%;background:#0f1a2b;border:2px solid #4aa3ff;border-radius:.8rem;padding:1rem 1.2rem;overflow:hidden}
+#mbox h3{unicode-bidi:plaintext;margin:0 0 .8rem 0;font-size:1.2rem;color:#fff}
+#mbox .mi{unicode-bidi:plaintext;display:block;height:2.4rem;line-height:2.4rem;padding:0 .8rem;margin-bottom:.15rem;border-radius:.3rem;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mbox .mi.sel{background:linear-gradient(#3482eb,#144caa)}
+#mbox input{width:100%;height:2.6rem;background:#121a26;color:#fff;border:2px solid #4aa3ff;border-radius:.4rem;padding:0 .7rem;font-size:1.1rem;margin-bottom:.8rem;font-family:inherit}
+#mbox .mrow{text-align:left}
+
+/* ---------- usage bar off: give its row back ---------- */
+#app.nonet #videoWrap{height:calc((100% - 1.7rem) * 0.75)}
+#app.nonet #qualBar{top:calc((100% - 1.7rem) * 0.75)}
+#app.nonet #ctl{bottom:1.7rem;top:calc((100% - 1.7rem) * 0.75)}
+#app.nonet #ctl.hasq{top:calc((100% - 1.7rem) * 0.75 + 3.2rem)}
+#app.nonet #side{bottom:1.7rem}
+#app.nonet #status{bottom:0}
+
+/* ---------- native player: the page is transparent where the video is ---------- */
+html.nat,html.nat body{background:transparent}
+#app.nat #videoWrap{background:transparent}
+#app.nat #v{display:none}
+
+/* ---------- fullscreen ---------- */
+#app.fs #videoWrap{width:100%;height:100%}
+#app.fs #ctl,#app.fs #side,#app.fs #status,#app.fs #netBar,#app.fs #qualBar{display:none !important}
+#app.fs #osd{font-size:2rem}
+
+/* browser build: no native bridge, so these controls are hidden */
+#bNet,#bPmode,[data-act="usagereset"],[data-act="repairall"]{display:none !important}
+
+/* ---- pointer / mouse-mode helpers ---- */
+#lscroll{position:absolute;right:0;top:14.3rem;bottom:0;width:2.2rem;background:#0a1220;border-left:1px solid #1d2a3d}
+#lsTrack{position:absolute;left:0;right:0;top:2.4rem;bottom:2.4rem;cursor:pointer}
+#lsThumb{position:absolute;left:.35rem;right:.35rem;top:0;height:1.8rem;border-radius:.3rem;background:#4aa3ff}
+.sbtn{height:2.4rem;line-height:2.4rem;text-align:center;color:#fff;cursor:pointer;background:linear-gradient(#4a5568,#1a1f2b);border-bottom:1px solid #000;-webkit-user-select:none;user-select:none}
+.sbtn:hover{background:linear-gradient(#4aa3ff,#1456c4)}
+#lsDn{position:absolute;left:0;right:0;bottom:0}
+.btn:hover{background:linear-gradient(#4aa3ff,#1456c4);border-color:#fff}
+.row:hover{background:#1f3b66}
+.mscroll{position:absolute;right:0;top:0;width:2.2rem;background:#0a1220}
+.mscroll .sbtn{border-bottom:1px solid #000}
+#mbox .mrow .btn{margin:.4rem .3rem 0 .3rem}
+#mbox .mi:hover{background:#1f3b66}
+#fsx{display:none;position:absolute;right:1rem;top:1rem;width:3rem;height:3rem;line-height:3rem;border-radius:.5rem;font-size:1.3rem;z-index:5}
+#app.fs #fsx{display:block !important}
+
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="videoWrap">
+    <video id="v" autoplay></video>
+    <div id="vmsg">یک کانال را انتخاب کنید و Enter بزنید</div>
+    <div id="nameTag"></div>
+    <div id="osd"></div>
+  </div>
+
+  <div id="qualBar"></div>
+
+  <div id="ctl">
+    <div class="grp" id="gPlay">
+      <button class="btn fx" data-act="prev">◀ قبلی</button>
+      <button class="btn fx" data-act="playpause">▶ پخش / مکث</button>
+      <button class="btn fx" data-act="next">بعدی ▶</button>
+      <button class="btn fx" data-act="stop">■ توقف</button>
+      <button class="btn fx" data-act="full">⛶ تمام‌صفحه</button>
+      <button class="btn fx" data-act="nametag" id="bName">نام کانال: خاموش</button>
+    </div>
+    <div class="grp" id="gList">
+      <button class="btn fx" data-act="fav">★ برگزیده</button>
+      <button class="btn fx" data-act="bad">✗ خراب</button>
+      <button class="btn fx" data-act="hidebad" id="bHide">مخفی‌کردن خراب‌ها</button>
+      <button class="btn fx" data-act="repairall">رفع خرابی کل لیست</button>
+      <button class="btn fx" data-act="clearbad">پاک‌کردن خراب‌های لیست</button>
+      <button class="btn fx" data-act="recent" id="bRecent">اخیر</button>
+      <button class="btn fx" data-act="common" id="bCommon">مشترک بین دو گروه</button>
+    </div>
+    <div class="grp" id="gSlots"></div>
+    <div class="grp" id="gSys">
+      <button class="btn fx" data-act="rename">تغییر نام دستهٔ برگزیده</button>
+      <button class="btn fx" data-act="refresh" id="bRefresh">بروزرسانی لیست‌ها</button>
+      <button class="btn fx" data-act="import">ورود M3U</button>
+      <button class="btn fx" data-act="usagereset">ریست مصرف کل</button>
+      <button class="btn fx" data-act="startopt" id="bStart">مهلت شروع: 8s</button>
+      <button class="btn fx" data-act="retries" id="bRetry">تلاش مجدد: 1</button>
+      <button class="btn fx" data-act="netmeter" id="bNet">مصرف اینترنت: خاموش</button>
+      <button class="btn fx" data-act="hlsmode" id="bHls">حالت HLS: خودکار</button>
+      <button class="btn fx" data-act="pmode" id="bPmode">پخش‌کننده: وب</button>
+    </div>
+  </div>
+
+  <div id="side">
+    <div class="srow"><span class="lab">منبع</span><div class="spin fx" id="spSrc" tabindex="-1"></div></div>
+    <div class="srow"><span class="lab">گروه</span><div class="spin fx" id="spGrp" tabindex="-1"></div></div>
+    <div class="srow"><span class="lab">یافتن گروه</span><input id="qg" class="fx" type="text" autocomplete="off" placeholder="نام گروه"></div>
+    <div class="srow"><span class="lab">یافتن کانال</span><input id="q" class="fx" type="text" autocomplete="off" placeholder="نام کانال"></div>
+    <div id="favTabs"></div>
+    <div id="list" class="fx" tabindex="-1"><div id="listInner"></div></div>
+    <div id="lscroll"><div class="sbtn" id="lsUp">▲</div><div id="lsTrack"><div id="lsThumb"></div></div><div class="sbtn" id="lsDn">▼</div></div>
+  </div>
+
+  <div id="status">آماده</div>
+  <div id="netBar" style="display:none">
+    <span class="nb" id="nb0"></span><span class="nb" id="nb1"></span><span class="nb" id="nb2"></span><span class="nb" id="nb3"></span><span class="nb" id="nb4"></span>
+  </div>
+
+  <div id="fsx" class="sbtn" title="خروج از تمام‌صفحه">✕</div>
+  <div id="modal"><div id="mbox"></div></div>
+</div>
+<script>
+/* Vanooshe IPTV - Android TV 6 edition. Plain ES5 (old Android WebView safe). */
+(function () {
+'use strict';
+
+/* ======================= helpers ======================= */
+function $(id) { return document.getElementById(id); }
+function now() { return new Date().getTime(); }
+function trim(s) { return String(s).replace(/^\s+|\s+$/g, ''); }
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function startsWith(s, p) { return s.lastIndexOf(p, 0) === 0; }
+function hasCls(el, c) { return (' ' + el.className + ' ').indexOf(' ' + c + ' ') >= 0; }
+function addCls(el, c) { if (!hasCls(el, c)) { el.className = trim(el.className + ' ' + c); } }
+function delCls(el, c) { el.className = trim((' ' + el.className + ' ').replace(' ' + c + ' ', ' ')); }
+function setCls(el, c, on) { if (on) { addCls(el, c); } else { delCls(el, c); } }
+
+var LS = {
+  get: function (k, d) { try { var v = localStorage.getItem('vn.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set: function (k, v) { try { localStorage.setItem('vn.' + k, JSON.stringify(v)); } catch (e) { } }
+};
+
+/* ======================= constants & state ======================= */
+var SRC_NAMES = ['همه منابع', 'Language', 'Category', 'Country', 'Free-TV', 'Custom'];
+var SRC_URLS = [null,
+  'https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/index.language.m3u',
+  'https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/index.category.m3u',
+  'https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/index.country.m3u',
+  'https://cdn.jsdelivr.net/gh/Free-TV/IPTV@master/playlist.m3u8', null];
+var ALLG = 'همه گروه‌ها';
+var START_OPTS = [3, 5, 8, 12, 16, 20];
+var STALL_MS = 8000;
+var MAX_CHAIN = 40;
+
+var data = [[], [], [], [], [], []];     // data[1..5] = channels per source
+var allCache = null;                    // concatenation of data[1..5]
+var bkIdx = {};                         // base key -> channels (quality variants)
+var groupCache = {};
+var bad = {};                           // url -> 1
+var favBanks = [{}, {}, {}, {}, {}];    // url -> channel
+var favNames = ['دسته ۱', 'دسته ۲', 'دسته ۳', 'دسته ۴', 'دسته ۵'];
+var recent = [];
+var slots = [{ a: '', b: '', lock: false }, { a: '', b: '', lock: false }, { a: '', b: '', lock: false }, { a: '', b: '', lock: false }, { a: '', b: '', lock: false }];
+var customs = [];                       // custom M3U urls
+var st = { hlsMode: 0, gq: '', src: 0, group: '', q: '', view: 0, bank: 0, hideBad: false, nameTag: false, startIdx: 2, retries: 1, net: false, pweb: false };
+var commonList = [], commonA = '', commonB = '';
+var view = [], sel = 0;
+var ROWH = 40;
+var suppressSearch = false;
+var suspended = false;
+var repairing = false, repairCancel = false;
+
+/* ======================= channel model ======================= */
+var QRX = /\(\s*(\d{3,4})\s*[pPiI]\s*\)/;
+function baseKey(n) {
+  return trim(String(n).replace(/\(\s*\d{3,4}\s*[pPiI]\s*\)/g, ' ').replace(/\[[^\]]*\]/g, ' ').replace(/\s+/g, ' ')).toLowerCase();
+}
+function qualityOf(n) { var m = QRX.exec(n); return m ? parseInt(m[1], 10) : 0; }
+function mk(n, u, g, l, s) {
+  return { n: n, u: u, g: g, l: l || '', s: s, bk: baseKey(n), nl: String(n).toLowerCase(), gl: String(g).toLowerCase(), q: qualityOf(n) };
+}
+function mkMin(o, s) { return mk(o.n, o.u, o.g || '', o.l || '', s || 0); }
+function minOf(c) { return { n: c.n, u: c.u, g: c.g, l: c.l }; }
+
+function attr(line, key) {
+  var i = line.toLowerCase().indexOf(key + '="');
+  if (i < 0) { return ''; }
+  i += key.length + 2;
+  var j = line.indexOf('"', i);
+  return j < 0 ? '' : trim(line.substring(i, j));
+}
+function extName(line) {
+  var q = false, last = -1, i;
+  for (i = 0; i < line.length; i++) {
+    var ch = line.charAt(i);
+    if (ch === '"') { q = !q; } else if (ch === ',' && !q) { last = i; }
+  }
+  return last >= 0 ? trim(line.substring(last + 1)) : '';
+}
+
+/* M3U parser, time-sliced so the TV UI stays responsive */
+function parseM3U(text, srcIdx, done, progress) {
+  var lines = text.split('\n'), out = [], i = 0, name = null, group = '', logo = '';
+  function step() {
+    var end = Math.min(lines.length, i + 2500);
+    for (; i < end; i++) {
+      var l = trim(lines[i]);
+      if (!l) { continue; }
+      if (startsWith(l.toUpperCase(), '#EXTINF')) {
+        name = extName(l); group = attr(l, 'group-title'); logo = attr(l, 'tvg-logo');
+        if (!name) { name = attr(l, 'tvg-name'); }
+      } else if (l.charAt(0) === '#') {
+        if (startsWith(l.toUpperCase(), '#EXTGRP:')) { group = trim(l.substr(8)); }
+      } else {
+        if (name !== null) { out.push(mk(name || l, l, group || 'Undefined', logo, srcIdx)); }
+        name = null; group = ''; logo = '';
+      }
+    }
+    if (progress) { progress(Math.round(100 * i / Math.max(1, lines.length))); }
+    if (i < lines.length) { setTimeout(step, 0); } else { done(out); }
+  }
+  step();
+}
+
+function rebuildIndexes() {
+  bkIdx = {}; allCache = null; groupCache = {};
+  var s, i, c, a;
+  for (s = 1; s <= 5; s++) {
+    a = data[s];
+    for (i = 0; i < a.length; i++) {
+      c = a[i];
+      if (c.bk) { (bkIdx[c.bk] || (bkIdx[c.bk] = [])).push(c); }
+    }
+  }
+}
+function allList() {
+  if (!allCache) { allCache = [].concat(data[1], data[2], data[3], data[4], data[5]); }
+  return allCache;
+}
+function groupsFor(src) {
+  if (groupCache[src]) { return groupCache[src]; }
+  var list = src === 0 ? allList() : data[src], seen = {}, out = [], i;
+  for (i = 0; i < list.length; i++) { if (!seen[list[i].g]) { seen[list[i].g] = 1; out.push(list[i].g); } }
+  out.sort(function (x, y) { return x.toLowerCase() < y.toLowerCase() ? -1 : (x.toLowerCase() > y.toLowerCase() ? 1 : 0); });
+  groupCache[src] = out;
+  return out;
+}
+function groupsView() {                    // groups of the current source, narrowed by the group-search box
+  var g = groupsFor(st.src);
+  if (!st.gq) { return g; }
+  var q = st.gq.toLowerCase(), out = [], i;
+  for (i = 0; i < g.length; i++) { if (g[i].toLowerCase().indexOf(q) >= 0) { out.push(g[i]); } }
+  return out;
+}
+function variantsOf(c) {
+  var arr = (c.bk && bkIdx[c.bk]) ? bkIdx[c.bk].slice(0) : [c];
+  var has = false, i;
+  for (i = 0; i < arr.length; i++) { if (arr[i].u === c.u) { has = true; } }
+  if (!has) { arr.push(c); }
+  arr.sort(function (x, y) { return y.q - x.q; });
+  var seenU = {}, out = [];                 // the same stream is listed under several sources/groups: keep one entry per URL
+  for (i = 0; i < arr.length; i++) { if (!seenU[arr[i].u]) { seenU[arr[i].u] = 1; out.push(arr[i]); } }
+  return out;
+}
+function isFav(u) { var i; for (i = 0; i < 5; i++) { if (favBanks[i][u]) { return true; } } return false; }
+
+/* ======================= persistence ======================= */
+var saveT = null;
+function saveSoon() { if (saveT) { return; } saveT = setTimeout(function () { saveT = null; saveAll(); }, 800); }
+function saveAll() {
+  var i, f = [];
+  LS.set('bad', (function () { var a = [], k; for (k in bad) { if (bad.hasOwnProperty(k)) { a.push(k); } } return a; })());
+  for (i = 0; i < 5; i++) {
+    var arr = [], u;
+    for (u in favBanks[i]) { if (favBanks[i].hasOwnProperty(u)) { arr.push(minOf(favBanks[i][u])); } }
+    f.push(arr);
+  }
+  LS.set('favs', f); LS.set('favnames', favNames); LS.set('slots', slots); LS.set('customs', customs);
+  LS.set('recent', recent.map(minOf)); LS.set('startidx', st.startIdx); LS.set('retries', st.retries); LS.set('net', st.net); LS.set('pweb', st.pweb); LS.set('hlsmode', st.hlsMode);
+  saveUsage(); saveSession();
+}
+function loadState() {
+  var b = LS.get('bad', []), i;
+  for (i = 0; i < b.length; i++) { bad[b[i]] = 1; }
+  var f = LS.get('favs', []);
+  for (i = 0; i < 5 && i < f.length; i++) { var j; for (j = 0; j < f[i].length; j++) { favBanks[i][f[i][j].u] = mkMin(f[i][j]); } }
+  var fn = LS.get('favnames', null);
+  if (fn) { for (i = 0; i < 5 && i < fn.length; i++) { if (fn[i]) { favNames[i] = fn[i]; } } }
+  var sl = LS.get('slots', null);
+  if (sl) { for (i = 0; i < 5 && i < sl.length; i++) { slots[i] = { a: sl[i].a || '', b: sl[i].b || '', lock: !!sl[i].lock }; } }
+  customs = LS.get('customs', []);
+  var r = LS.get('recent', []);
+  recent = []; for (i = 0; i < r.length; i++) { recent.push(mkMin(r[i])); }
+  st.startIdx = LS.get('startidx', 2);
+  if (st.startIdx < 0 || st.startIdx >= START_OPTS.length) { st.startIdx = 2; }
+  st.retries = LS.get('retries', 1); st.net = false; st.pweb = true; st.hlsMode = LS.get('hlsmode', 0) ? 1 : 0;   // usage meter / native player do not exist in the browser build
+  loadUsage();
+}
+function sessionObj() {
+  var cur = view[sel];
+  return { src: st.src, group: st.group, q: st.q, view: st.view, bank: st.bank, hideBad: st.hideBad, nameTag: st.nameTag,
+    commonA: commonA, commonB: commonB, gq: st.gq, sel: cur ? cur.u : '', play: P.ch ? minOf(P.ch) : null };
+}
+function saveSession() { LS.set('session', sessionObj()); }
+
+/* ======================= IndexedDB cache for the big playlists ======================= */
+var IDB = {
+  db: null, ok: false,
+  open: function (cb) {
+    try {
+      var rq = window.indexedDB.open('vn', 1);
+      rq.onupgradeneeded = function () { try { rq.result.createObjectStore('t'); } catch (e) { } };
+      rq.onsuccess = function () { IDB.db = rq.result; IDB.ok = true; cb(true); };
+      rq.onerror = function () { cb(false); };
+      rq.onblocked = function () { cb(false); };
+    } catch (e) { cb(false); }
+  },
+  get: function (k, cb) {
+    if (!IDB.ok) { cb(null); return; }
+    try {
+      var r = IDB.db.transaction('t', 'readonly').objectStore('t').get(k);
+      r.onsuccess = function () { cb(r.result === undefined ? null : r.result); };
+      r.onerror = function () { cb(null); };
+    } catch (e) { cb(null); }
+  },
+  put: function (k, v, cb) {
+    if (!IDB.ok) { if (cb) { cb(false); } return; }
+    try {
+      var tx = IDB.db.transaction('t', 'readwrite');
+      tx.objectStore('t').put(v, k);
+      tx.oncomplete = function () { if (cb) { cb(true); } };
+      tx.onerror = function () { if (cb) { cb(false); } };
+    } catch (e) { if (cb) { cb(false); } }
+  }
+};
+
+/* ======================= network helpers ======================= */
+function download(url, cb, timeout) {
+  var x = new XMLHttpRequest(), fin = false;
+  function done(ok, t) { if (fin) { return; } fin = true; cb(ok, t); }
+  try {
+    x.open('GET', url, true);
+    x.timeout = timeout || 90000;
+    x.onload = function () { if (x.status >= 200 && x.status < 300) { done(true, x.responseText); } else { done(false, 'HTTP ' + x.status); } };
+    x.onerror = function () { done(false, 'network'); };
+    x.ontimeout = function () { done(false, 'timeout'); };
+    x.send();
+  } catch (e) { done(false, String(e)); }
+}
+
+/* returns 1 = alive, 0 = dead, -1 = cannot tell (non-http). Only clear failures (HTTP error, network error, timeout) count as dead,
+   because players may succeed where a plain request is refused or slow. */
+function probe(url, cb) {
+  if (!/^https?:/i.test(url)) { cb(-1); return; }
+  var x = new XMLHttpRequest(), done = false;
+  function fin(r) { if (done) { return; } done = true; try { x.abort(); } catch (e) { } cb(r); }
+  try {
+    x.open('GET', url, true);
+    x.timeout = 15000;
+    x.onreadystatechange = function () {
+      if (done) { return; }
+      if (x.readyState >= 2) {
+        var s = x.status;
+        if (s >= 400) { fin(0); return; }
+        if (s >= 200) { fin(1); }
+      }
+    };
+    x.onerror = function () { fin(0); };
+    x.ontimeout = function () { fin(0); };
+    x.send();
+  } catch (e) { fin(0); }
+}
+
+/* ======================= status / OSD ======================= */
+var osdT = null;
+function status(t) { $('status').innerHTML = esc(t); }
+function osd(text, ms) {
+  var o = $('osd');
+  o.innerHTML = esc(text); o.style.display = 'block';
+  if (osdT) { clearTimeout(osdT); }
+  osdT = setTimeout(function () { o.style.display = 'none'; }, ms || 2500);
+}
+function updateNameTag() {
+  var t = $('nameTag');
+  if (st.nameTag && P.ch) { t.innerHTML = esc(P.ch.n); t.style.display = 'block'; } else { t.style.display = 'none'; }
+  setCls($('bName'), 'on', st.nameTag);
+  $('bName').innerHTML = st.nameTag ? 'نام کانال: روشن' : 'نام کانال: خاموش';
+}
+
+/* ======================= usage (traffic of this app, pushed from native TrafficStats) ======================= */
+var U = { start: now(), total: 0 };
+var netTotal = 0, netChanBase = 0, chanStart = -1, appStart = now(), lastRx = -1, lastRxT = now(), speed = 0;
+function loadUsage() {
+  var u = LS.get('usage', null);
+  if (u && u.start) { U.start = u.start; U.total = u.total || 0; } else { U.start = now(); U.total = 0; LS.set('usage', U); }
+}
+function saveUsage() { LS.set('usage', U); }
+function fmtBytes(b) {
+  if (b < 1048576) { return (b / 1024).toFixed(0) + ' KB'; }
+  if (b < 1073741824) { return (b / 1048576).toFixed(1) + ' MB'; }
+  return (b / 1073741824).toFixed(2) + ' GB';
+}
+function fmtInt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function two(n) { return n < 10 ? '0' + n : String(n); }
+function fmtTime(ms) {
+  if (ms < 0) { ms = 0; }
+  var s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+  return h + ':' + two(m) + ':' + two(s % 60);
+}
+function g2j(gy, gm, gd) {
+  var gdm = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+  var jy = (gy <= 1600) ? 0 : 979;
+  gy -= (gy <= 1600) ? 621 : 1600;
+  var gy2 = (gm > 2) ? (gy + 1) : gy;
+  var days = (365 * gy) + Math.floor((gy2 + 3) / 4) - Math.floor((gy2 + 99) / 100) + Math.floor((gy2 + 399) / 400) - 80 + gd + gdm[gm - 1];
+  jy += 33 * Math.floor(days / 12053); days %= 12053;
+  jy += 4 * Math.floor(days / 1461); days %= 1461;
+  if (days > 365) { jy += Math.floor((days - 1) / 365); days = (days - 1) % 365; }
+  var jm = (days < 186) ? 1 + Math.floor(days / 31) : 7 + Math.floor((days - 186) / 30);
+  var jd = 1 + ((days < 186) ? (days % 31) : ((days - 186) % 30));
+  return [jy, jm, jd];
+}
+function pdate(ts) { var d = new Date(ts), j = g2j(d.getFullYear(), d.getMonth() + 1, d.getDate()); return j[0] + '/' + two(j[1]) + '/' + two(j[2]); }
+var LRM = '\u200E';
+function fa(t) { return '<bdi dir="rtl">' + t + '</bdi>'; }
+function renderNet() {
+  var n = now(), chanSec = chanStart < 0 ? 0 : (n - chanStart) / 1000, appSec = (n - appStart) / 1000, bps = 0, have = true;
+  if (P.ch && chanSec >= 10) { bps = (netTotal - netChanBase) / chanSec; } else if (appSec >= 10) { bps = netTotal / appSec; } else { have = false; }
+  $('nb0').innerHTML = LRM + '⬇ ' + fmtInt(speed) + ' KB/s';
+  $('nb1').innerHTML = fa('تخمین هر ساعت:') + ' ' + (have ? fmtBytes(bps * 3600) : '—');
+  $('nb2').innerHTML = fa('کانال:') + ' ' + fmtBytes(netTotal - netChanBase) + '  •  ' + fmtTime(chanStart < 0 ? 0 : n - chanStart);
+  $('nb3').innerHTML = fa('برنامه:') + ' ' + fmtBytes(netTotal) + '  •  ' + fmtTime(n - appStart);
+  $('nb4').innerHTML = fa('مجموع از') + ' ' + pdate(U.start) + ': ' + fmtBytes(U.total);
+}
+window.__rx = function (b) {
+  if (!st.net) { return; }
+  var t = now();
+  if (typeof b !== 'number' || b < 0) { return; }
+  var d = (lastRx >= 0 && b >= lastRx) ? b - lastRx : 0;
+  lastRx = b;
+  var dt = Math.max(0.2, (t - lastRxT) / 1000);
+  lastRxT = t;
+  netTotal += d; U.total += d; speed = d / 1024 / dt;
+  renderNet();
+};
+
+/* ======================= playback ======================= */
+var P = { ch: null, gen: 0, start: 0, good: 0, ever: false, lt: -1, lp: 0, chain: 0, fs: false, userPaused: false, stopped: true, queue: [], tries: 0, buffering: false };
+var video = null;
+
+/* ---- player back-ends: native Android MediaPlayer (VideoView under a transparent WebView) or the HTML5 <video> ---- */
+var NATIVE = false;   // VIDAA / browser build: no native Android shell, HTML5 <video> only
+var cmdQ = [], lastRect = '';
+window.__take = function () { return cmdQ.length ? cmdQ.shift() : ''; };
+function nat(c) { if (NATIVE) { cmdQ.push(c); } }
+function useNative() { return NATIVE && !st.pweb; }
+function sendRect(force) {
+  if (!NATIVE) { return; }
+  var r = $('videoWrap').getBoundingClientRect(), d = window.devicePixelRatio || 1;
+  var s = 'r,' + Math.round(r.left * d) + ',' + Math.round(r.top * d) + ',' + Math.max(1, Math.round(r.width * d)) + ',' + Math.max(1, Math.round(r.height * d));
+  if (force || s !== lastRect) { lastRect = s; nat(s); }
+}
+function applyPlayerMode() {
+  setCls($('app'), 'nat', useNative()); setCls(document.documentElement, 'nat', useNative());
+  $('bPmode').innerHTML = NATIVE ? (st.pweb ? 'پخش‌کننده: وب' : 'پخش‌کننده: بومی') : 'پخش‌کننده: وب';
+  if (NATIVE && st.pweb) { nat('s'); }
+  setTimeout(function () { sendRect(true); }, 60);
+}
+var hlsObj = null, hlsState = 0, hlsQ = [];     // 0 idle, 1 loading, 2 ready, 3 unavailable
+function nativeHls() { try { return !!video.canPlayType('application/vnd.apple.mpegurl'); } catch (e) { return false; } }
+function destroyHls() { if (hlsObj) { try { hlsObj.destroy(); } catch (e) { } hlsObj = null; } }
+function ensureHls(cb) {
+  if (hlsState === 2) { cb(true); return; }
+  if (hlsState === 3) { cb(false); return; }
+  hlsQ.push(cb);
+  if (hlsState === 1) { return; }
+  hlsState = 1;
+  var srcs = ['lib/hls.min.js', 'https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js'], i = 0;
+  function done(ok) { hlsState = ok ? 2 : 3; var q = hlsQ, k; hlsQ = []; for (k = 0; k < q.length; k++) { q[k](ok); } }
+  function next() {
+    if (window.Hls && window.Hls.isSupported && window.Hls.isSupported()) { done(true); return; }
+    if (i >= srcs.length) { done(false); return; }
+    var s = document.createElement('script');
+    s.onload = next; s.onerror = next; s.src = srcs[i++];
+    document.getElementsByTagName('head')[0].appendChild(s);
+  }
+  next();
+}
+function setVideoSrc(url) {
+  video.src = url;
+  try { video.load(); } catch (e) { }
+  try { var pr = video.play(); if (pr && pr['catch']) { pr['catch'](function () { }); } } catch (e2) { }
+}
+function playWeb(url, gen) {
+  destroyHls();
+  var isHls = /\.m3u8(\?|#|$)/i.test(url);
+  if (isHls && (st.hlsMode === 1 || !nativeHls())) {
+    ensureHls(function (ok) {
+      if (P.gen !== gen || P.stopped) { return; }
+      if (!ok) { setVideoSrc(url); return; }
+      try {
+        hlsObj = new window.Hls({ enableWorker: false });
+        hlsObj.on(window.Hls.Events.ERROR, function (ev, d) { if (d && d.fatal && P.gen === gen && P.ch && !P.stopped) { fail('خطای پخش (hls.js)'); } });
+        hlsObj.loadSource(url);
+        hlsObj.attachMedia(video);
+        try { var pr = video.play(); if (pr && pr['catch']) { pr['catch'](function () { }); } } catch (e3) { }
+      } catch (e4) { setVideoSrc(url); }
+    });
+    return;
+  }
+  setVideoSrc(url);
+}
+var Player = {
+  play: function (url, gen) {
+    if (useNative()) { sendRect(true); nat('p,' + gen + ',' + encodeURIComponent(url)); return; }
+    playWeb(url, gen);
+  },
+  stop: function () {
+    nat('s'); destroyHls();
+    try { video.pause(); video.removeAttribute('src'); video.load(); } catch (e) { }
+  },
+  pause: function () { if (useNative()) { nat('z'); } else { try { video.pause(); } catch (e) { } } },
+  resume: function () { if (useNative()) { nat('y'); } else { try { video.play(); } catch (e) { } } }
+};
+
+function markBad(c, on) {
+  if (on) { bad[c.u] = 1; } else { delete bad[c.u]; }
+  saveSoon();
+}
+function addRecent(c) {
+  var i;
+  for (i = recent.length - 1; i >= 0; i--) { if (recent[i].u === c.u) { recent.splice(i, 1); } }
+  recent.unshift(mkMin(minOf(c), c.s));
+  if (recent.length > 50) { recent.length = 50; }
+  saveSoon();
+}
+
+function play(ch, manual, isVariant, fromBar, isRetry) {
+  if (manual) { P.chain = 0; }
+  if (!isRetry) { P.tries = 0; }
+  if (!isVariant) {
+    var vs = variantsOf(ch), i;
+    P.queue = [];
+    for (i = 0; i < vs.length; i++) { if (vs[i].u !== ch.u && !bad[vs[i].u]) { P.queue.push(vs[i]); } }
+    if (!fromBar) { netChanBase = netTotal; chanStart = now(); }
+  }
+  P.ch = ch; P.gen++; P.start = now(); P.good = P.start; P.ever = false; P.lt = -1; P.lp = P.start; P.stopped = false; P.userPaused = false; P.buffering = false;
+  $('vmsg').style.display = 'none';
+  Player.play(ch.u, P.gen);
+  addRecent(ch);
+  updateNameTag();
+  if (fromBar || isVariant) { updateQualityBar(ch); } else { buildQualityBar(ch); }
+  status('در حال اتصال: ' + ch.n);
+  renderList(false);
+  saveSoon();
+}
+
+function stopPlayback(msg) {
+  P.stopped = true; P.ch = null; P.queue = []; P.gen++;
+  Player.stop();
+  $('vmsg').innerHTML = esc(msg || 'متوقف شد'); $('vmsg').style.display = 'block';
+  if (P.fs) { toggleFull(); }
+  updateNameTag(); renderList(false); status(msg || 'متوقف شد');
+}
+
+function nextPlayable(c, d) {
+  var n = view.length, idx = -1, i, k, pass;
+  for (i = 0; i < n; i++) { if (view[i].u === c.u) { idx = i; break; } }
+  if (idx < 0) { idx = sel; }
+  // pass 0: a different channel (skip other quality rows of the same channel); pass 1: anything playable
+  for (pass = 0; pass < 2; pass++) {
+    for (k = 1; k <= n; k++) {
+      var j = (((idx + d * k) % n) + n) % n, v = view[j];
+      if (bad[v.u] || v.u === c.u) { continue; }
+      if (pass === 0 && c.bk && v.bk === c.bk) { continue; }
+      return v;
+    }
+  }
+  return null;
+}
+
+/* a channel is marked bad only after its retries are used up (like the original app), never because the network is down */
+function isOnline() { return navigator.onLine !== false; }
+function fail(reason) {
+  var c = P.ch;
+  if (!c || P.stopped) { return; }
+  if (!isOnline()) { P.start = now(); P.lp = now(); status('اینترنت قطع است؛ منتظر اتصال ... (' + c.n + ')'); return; }
+  if (P.tries < st.retries) {
+    P.tries++;
+    P.gen++;                       // events of the failed attempt must not count any more
+    var g = P.gen;
+    Player.stop();
+    status(reason + ' - تلاش مجدد ' + P.tries + '/' + st.retries + ': ' + c.n);
+    setTimeout(function () { if (P.ch === c && !P.stopped && P.gen === g) { play(c, false, true, false, true); } }, 450);
+    return;
+  }
+  failNow(reason);
+}
+function failNow(reason) {
+  var c = P.ch;
+  if (!c || P.stopped) { return; }
+  markBad(c, true);
+  while (P.queue.length) {
+    var v = P.queue.shift();
+    if (bad[v.u]) { continue; }
+    status(reason + ' (' + c.n + ') ← کیفیت دیگر: ' + v.n);
+    play(v, false, true);
+    return;
+  }
+  P.chain++;
+  var nx = P.chain > MAX_CHAIN ? null : nextPlayable(c, 1);
+  if (!nx) { stopPlayback(P.chain > MAX_CHAIN ? 'چند کانال پشت‌سرهم ناموفق بود؛ پرش متوقف شد' : 'کانال سالم بعدی در لیست نیست'); return; }
+  osd('✗ ' + c.n + ' ← ' + nx.n, 2500);
+  selectChannel(nx);
+  play(nx, false, false);
+}
+
+function onPlaying() {
+  if (P.stopped || P.ever || !P.ch) { return; }
+  P.ever = true; P.good = now(); P.lp = now(); P.buffering = false;
+  status('در حال پخش: ' + P.ch.n);
+  var q = P.ch.q; osd(P.ch.n + (q ? '  |  ' + q + 'p' : ''), 3500);
+}
+
+function watchdog() {
+  if (!P.ch || P.stopped || suspended) { return; }
+  var n = now();
+  if (P.userPaused) { P.good = n; P.lp = n; return; }
+  if (!P.ever) {
+    var lim = START_OPTS[st.startIdx] * 1000;
+    status('اتصال: ' + P.ch.n + ' (' + Math.floor((n - P.start) / 1000) + ' / ' + (lim / 1000) + ' ثانیه' + (P.tries ? ' - تلاش ' + P.tries : '') + ')');
+    if (n - P.start > lim) { fail('عدم شروع استریم'); }
+  } else if (n - P.lp > STALL_MS) {
+    fail('بافر طولانی');
+  }
+}
+
+function initVideo() {
+  video = $('v');
+  video.addEventListener('playing', function () { onPlaying(); });
+  video.addEventListener('timeupdate', function () {
+    var t = video.currentTime;
+    if (t > P.lt + 0.05) { P.lt = t; P.lp = now(); }
+  });
+  video.addEventListener('error', function () { if (!useNative() && !P.stopped && P.ch) { fail('خطای پخش'); } });
+  video.addEventListener('ended', function () { if (!useNative() && !P.stopped && P.ch) { fail(P.ever ? 'پایان ناگهانی جریان' : 'استریم باز نشد'); } });
+  setInterval(watchdog, 500);
+}
+
+/* events pushed by the native player (tagged with the play sequence so late events of an old attempt are ignored) */
+window.__ev = function (t, a, b, seq) {
+  if (seq !== P.gen || P.stopped || !P.ch) { return; }
+  if (t === 'info') {
+    if (a === 3) { onPlaying(); } else if (a === 701) { P.buffering = true; } else if (a === 702) { P.buffering = false; P.lp = now(); }
+  } else if (t === 'err') { fail('خطای پخش (' + a + '/' + b + ')'); }
+  else if (t === 'end') { fail(P.ever ? 'پایان ناگهانی جریان' : 'استریم باز نشد'); }
+};
+window.__pos = function (ms, seq) {
+  if (seq !== P.gen || P.stopped || !P.ch) { return; }
+  if (ms > P.lt + 200) { P.lt = ms; P.lp = now(); if (!P.ever && ms > 300) { onPlaying(); } }
+};
+
+function step(d) {
+  if (!view.length) { return; }
+  var base = P.ch || view[sel];
+  var nx = nextPlayable(base, d);
+  if (!nx) { status('کانال سالمی در لیست نیست'); return; }
+  selectChannel(nx);
+  play(nx, true, false);
+}
+
+function toggleFull() {
+  P.fs = !P.fs;
+  setCls($('app'), 'fs', P.fs);
+  setTimeout(function () { sendRect(true); }, 60);
+}
+
+function togglePause() {
+  if (!P.ch) { var c = view[sel]; if (c) { play(c, true, false); } return; }
+  if (P.userPaused) { P.userPaused = false; P.lp = now(); Player.resume(); osd('▶', 1000); }
+  else { P.userPaused = true; Player.pause(); osd('❚❚', 1000); }
+}
+
+/* ======================= quality buttons (one per variant) ======================= */
+var qList = [];
+function buildQualityBar(c) {
+  var vs = variantsOf(c), qb = $('qualBar');
+  qList = vs;
+  if (vs.length <= 1) { qb.style.display = 'none'; qb.innerHTML = ''; $('ctl').className = ''; return; }
+  var h = '<span class="cap">کیفیت:</span>', cnt = {}, i;
+  for (i = 0; i < vs.length; i++) {
+    var lab = vs[i].q ? vs[i].q + 'p' : '؟';
+    cnt[lab] = (cnt[lab] || 0) + 1;
+    if (cnt[lab] > 1) { lab += ' (' + cnt[lab] + ')'; }
+    h += '<button class="btn qb fx" data-q="' + i + '" data-lab="' + esc(lab) + '">' + esc(lab) + '</button>';
+  }
+  qb.innerHTML = h; qb.style.display = 'block'; $('ctl').className = 'hasq';
+  updateQualityBar(c);
+}
+function updateQualityBar(c) {
+  var qb = $('qualBar'), els = qb.getElementsByTagName('button'), i;
+  if (!qList.length || !c) { return; }
+  var inList = false;
+  for (i = 0; i < qList.length; i++) { if (qList[i].u === c.u) { inList = true; } }
+  if (!inList) { buildQualityBar(c); return; }
+  for (i = 0; i < els.length; i++) {
+    var v = qList[parseInt(els[i].getAttribute('data-q'), 10)];
+    if (!v) { continue; }
+    setCls(els[i], 'cur', v.u === c.u);
+    els[i].innerHTML = esc(els[i].getAttribute('data-lab')) + (bad[v.u] ? ' ✗' : '');
+  }
+}
+function playQuality(i) {
+  var v = qList[i];
+  if (!v) { return; }
+  markBad(v, false);
+  selectChannel(v);
+  play(v, true, false, true);
+}
+
+/* ======================= view / filtering / list ======================= */
+var rows = {};
+function currentSource() { return st.src === 0 ? allList() : data[st.src]; }
+function favList() { var a = [], u; for (u in favBanks[st.bank]) { if (favBanks[st.bank].hasOwnProperty(u)) { a.push(favBanks[st.bank][u]); } } return a; }
+
+function rebuildView(keepSel) {
+  var keepUrl = (keepSel && view[sel]) ? view[sel].u : null;
+  var src = st.view === 1 ? favList() : (st.view === 2 ? recent : (st.view === 3 ? commonList : currentSource()));
+  var q = st.q.toLowerCase(), useG = (st.view === 0 && st.group), seen = {}, res = [], i, c;
+  for (i = 0; i < src.length; i++) {
+    c = src[i];
+    if (useG && c.g !== st.group) { continue; }
+    if (st.hideBad && bad[c.u]) { continue; }
+    if (q && c.nl.indexOf(q) < 0) { continue; }          // channel search looks at channel names only
+    if (seen[c.u]) { continue; }
+    seen[c.u] = 1; res.push(c);
+  }
+  view = res; sel = 0;
+  if (keepUrl) { for (i = 0; i < view.length; i++) { if (view[i].u === keepUrl) { sel = i; break; } } }
+  $('list').scrollTop = 0;
+  ensureVisible();
+  renderList(true);
+  renderSpinners();
+  var mode = st.view === 1 ? favNames[st.bank] : (st.view === 2 ? 'اخیر' : (st.view === 3 ? 'مشترک: ' + commonA + ' ∩ ' + commonB : SRC_NAMES[st.src] + ' / ' + (st.group || ALLG)));
+  var nb = 0, k; for (k in bad) { if (bad.hasOwnProperty(k)) { nb++; } }
+  status(mode + ' | ' + view.length + ' کانال | خراب‌ها: ' + nb);
+  saveSoon();
+}
+
+function makeRow(i) {
+  var c = view[i], d = document.createElement('div');
+  d.className = rowClass(i);
+  d.style.top = (i * ROWH) + 'px';
+  d.innerHTML = (c.l ? '<img class="lg" src="' + esc(c.l) + '" onerror="this.style.visibility=\'hidden\'">' : '<span class="lg"></span>') +
+    '<span class="nm">' + esc(c.n) + '</span><span class="gp">' + esc(c.g) + '</span>';
+  return d;
+}
+function rowClass(i) {
+  var c = view[i], s = 'row';
+  if (i & 1) { s += ' alt'; }
+  if (i === sel) { s += ' sel'; }
+  if (bad[c.u]) { s += ' bad'; }
+  if (isFav(c.u)) { s += ' fv'; }
+  if (P.ch && P.ch.u === c.u) { s += ' playing'; }
+  return s;
+}
+function renderList(full) { renderListCore(full); renderScroll(); }
+function renderScroll() {
+  var th = $('lsThumb'), tr = $('lsTrack'), n = view.length, h = tr.clientHeight, thh = th.offsetHeight || 20;
+  th.style.top = Math.round((n > 1 ? sel / (n - 1) : 0) * Math.max(0, h - thh)) + 'px';
+}
+function renderListCore(full) {
+  var L = $('list'), inner = $('listInner'), k;
+  if (full) { inner.innerHTML = ''; rows = {}; }
+  inner.style.height = (view.length * ROWH) + 'px';
+  var h = L.clientHeight || 400, top = L.scrollTop;
+  var first = Math.max(0, Math.floor(top / ROWH) - 3), last = Math.min(view.length - 1, Math.ceil((top + h) / ROWH) + 3);
+  for (k in rows) {
+    if (rows.hasOwnProperty(k)) {
+      var ki = parseInt(k, 10);
+      if (ki < first || ki > last) { inner.removeChild(rows[k]); delete rows[k]; }
+    }
+  }
+  for (k = first; k <= last; k++) {
+    if (!rows[k]) { rows[k] = makeRow(k); inner.appendChild(rows[k]); } else { rows[k].className = rowClass(k); }
+  }
+}
+function ensureVisible() {
+  var L = $('list'), h = L.clientHeight || 400, top = sel * ROWH;
+  if (top < L.scrollTop) { L.scrollTop = top; } else if (top + ROWH > L.scrollTop + h) { L.scrollTop = top + ROWH - h; }
+}
+function setSel(i) {
+  if (!view.length) { return; }
+  sel = Math.max(0, Math.min(view.length - 1, i));
+  ensureVisible(); renderList(false);
+}
+function selectChannel(c) {
+  var i;
+  for (i = 0; i < view.length; i++) { if (view[i].u === c.u) { setSel(i); return; } }
+}
+
+/* ======================= spinners: source / group ======================= */
+function renderSpinners() {
+  $('spSrc').innerHTML = '◀ ' + esc(SRC_NAMES[st.src]) + ' ▶';
+  var g = st.view === 0 ? (st.group || ALLG) : (st.view === 1 ? favNames[st.bank] : (st.view === 2 ? 'اخیر' : (commonA + ' ∩ ' + commonB)));
+  $('spGrp').innerHTML = '◀ ' + esc(g) + ' ▶';
+  $('bRecent').innerHTML = st.view === 2 ? 'بازگشت' : 'اخیر';
+  $('bCommon').innerHTML = st.view === 3 ? 'بازگشت به همه' : 'مشترک بین دو گروه';
+  setCls($('bHide'), 'on', st.hideBad);
+  $('bHide').innerHTML = st.hideBad ? 'نمایش خراب‌ها' : 'مخفی‌کردن خراب‌ها';
+  renderTabs();
+}
+function cycleSrc(d) {
+  st.src = (st.src + d + 6) % 6; st.group = ''; st.view = 0;
+  rebuildView(false);
+}
+function cycleGroup(d) {
+  if (st.view === 3) {                      // common-channels view: the group spinner walks through the saved group pairs
+    var ps = [], k, cur = -1;
+    for (k = 0; k < 5; k++) { if (slots[k].a && slots[k].b) { ps.push(k); if (samePair(slots[k].a, slots[k].b, commonA, commonB)) { cur = ps.length - 1; } } }
+    if (!ps.length) { status('هنوز جفت‌گروهی ذخیره نشده؛ روی وسط این کادر بزنید و دو گروه را انتخاب کنید'); return; }
+    var nx = cur < 0 ? ps[d > 0 ? 0 : ps.length - 1] : ps[(cur + d + ps.length) % ps.length];
+    runCommon(slots[nx].a, slots[nx].b);
+    return;
+  }
+  var gs = [ALLG].concat(groupsView()), i = gs.indexOf(st.group || ALLG);
+  if (i < 0) { i = 0; }
+  i = (i + d + gs.length) % gs.length;
+  st.group = i === 0 ? '' : gs[i]; st.view = 0;
+  rebuildView(false);
+}
+function setView(v) { st.view = v; rebuildView(false); }
+
+/* ======================= favorites (5 named banks) ======================= */
+function renderTabs() {
+  var h = '', i;
+  for (i = 0; i < 5; i++) {
+    var n = 0, u; for (u in favBanks[i]) { if (favBanks[i].hasOwnProperty(u)) { n++; } }
+    h += '<button class="btn tab fx' + (st.bank === i ? ' on' : '') + '" data-tab="' + i + '" title="' + n + ' کانال">' + esc(favNames[i]) + '</button>';
+  }
+  var t = $('favTabs'), had = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute('data-tab');
+  t.innerHTML = h;
+  if (had !== null && had !== undefined && had !== false) { var b = t.querySelector('[data-tab="' + had + '"]'); if (b) { setFx(b); } }
+}
+function selectTab(i) {
+  if (st.view === 1 && st.bank === i) { setView(0); return; }
+  st.bank = i; setView(1);
+}
+function selectedChannel() { return view[sel] || P.ch; }
+function toggleFav() {
+  var c = selectedChannel();
+  if (!c) { return; }
+  var fb = favBanks[st.bank];
+  if (fb[c.u]) { delete fb[c.u]; osd('حذف از ' + favNames[st.bank], 1800); } else { fb[c.u] = mkMin(minOf(c), c.s); osd('★ ' + favNames[st.bank], 1800); }
+  saveSoon();
+  if (st.view === 1) { rebuildView(true); } else { renderList(false); renderTabs(); }
+}
+function renameBank() {
+  openPrompt('نام دستهٔ برگزیده', favNames[st.bank], function (t) {
+    if (t === null || trim(t) === '') { return; }
+    favNames[st.bank] = trim(t); saveSoon(); renderSpinners();
+  });
+}
+function toggleBad() {
+  var c = selectedChannel();
+  if (!c) { return; }
+  var on = !bad[c.u];
+  markBad(c, on);
+  status((on ? 'خراب علامت خورد: ' : 'علامت خراب برداشته شد: ') + c.n);
+  if (st.hideBad) { rebuildView(true); } else { renderList(false); }
+  if (qList.length) { updateQualityBar(P.ch); }
+}
+
+/* ======================= common channels between two groups + 5 lockable slots ======================= */
+function buildCommon(a, b) {
+  var ga = {}, gb = {}, s, i, c, k, res = [], seen = {}, names = 0;
+  for (s = 1; s <= 5; s++) {
+    for (i = 0; i < data[s].length; i++) {
+      c = data[s][i];
+      var t = c.g === a ? ga : (c.g === b ? gb : null);
+      if (!t) { continue; }
+      k = c.bk || c.u;
+      (t[k] || (t[k] = [])).push(c);
+    }
+  }
+  for (k in ga) {
+    if (ga.hasOwnProperty(k) && gb.hasOwnProperty(k)) {
+      names++;
+      var l1 = ga[k], l2 = gb[k], j;
+      for (j = 0; j < l1.length; j++) { if (!seen[l1[j].u]) { seen[l1[j].u] = 1; res.push(l1[j]); } }
+      for (j = 0; j < l2.length; j++) { if (!seen[l2[j].u]) { seen[l2[j].u] = 1; res.push(l2[j]); } }
+    }
+  }
+  res.sort(function (x, y) { return x.bk < y.bk ? -1 : (x.bk > y.bk ? 1 : 0); });
+  return { list: res, names: names };
+}
+function runCommon(a, b) {
+  var r = buildCommon(a, b);
+  commonList = r.list; commonA = a; commonB = b;
+  setView(3);
+  status(r.names + ' کانال مشترک بین «' + a + '» و «' + b + '» (' + r.list.length + ' ردیف)');
+}
+function samePair(a1, b1, a2, b2) { return (a1 === a2 && b1 === b2) || (a1 === b2 && b1 === a2); }
+function registerPair(a, b) {
+  var i, free = [];
+  for (i = 0; i < 5; i++) { if (samePair(slots[i].a, slots[i].b, a, b)) { return; } }
+  for (i = 0; i < 5; i++) { if (!slots[i].lock) { free.push(i); } }
+  if (!free.length) { status('هر ۵ جایگاه قفل است؛ جفت جدید ذخیره نشد'); return; }
+  for (i = free.length - 1; i > 0; i--) { slots[free[i]].a = slots[free[i - 1]].a; slots[free[i]].b = slots[free[i - 1]].b; }
+  slots[free[0]].a = a; slots[free[0]].b = b;
+  renderSlots(); saveSoon();
+}
+function showCommon() {
+  var gs = groupsFor(0);
+  if (gs.length < 2) { status('برای این کار حداقل دو گروه لازم است'); return; }
+  openPicker('گروه اول', gs, 0, function (i1) {
+    var first = gs[i1];
+    openPicker('گروه دوم (با «' + first + '»)', gs, i1 === 0 ? 1 : 0, function (i2) {
+      var second = gs[i2];
+      if (first === second) { status('دو گروه متفاوت انتخاب کنید'); return; }
+      runCommon(first, second); registerPair(first, second);
+    });
+  });
+}
+function renderSlots() {
+  var h = '', i;
+  for (i = 0; i < 5; i++) {
+    var has = slots[i].a && slots[i].b;
+    h += '<span class="chip"><button class="btn fx cm' + (has && slots[i].lock ? ' on' : '') + '" data-slot="' + i + '" title="آخرین جفت‌گروه‌ها">' +
+      (has ? esc(slots[i].a + ' ∩ ' + slots[i].b) : 'جایگاه ' + (i + 1) + ': خالی') + '</button>' +
+      '<button class="btn fx lk' + (has && slots[i].lock ? ' on' : '') + '" data-lock="' + i + '">' + (slots[i].lock ? 'قفل ✓' : 'قفل') + '</button></span>';
+  }
+  var g = $('gSlots'), had = document.activeElement && document.activeElement.getAttribute ? (document.activeElement.getAttribute('data-slot') !== null ? 's' + document.activeElement.getAttribute('data-slot') : (document.activeElement.getAttribute('data-lock') !== null ? 'l' + document.activeElement.getAttribute('data-lock') : null)) : null;
+  g.innerHTML = h;
+  if (had) { var b = g.querySelector(had.charAt(0) === 's' ? '[data-slot="' + had.substr(1) + '"]' : '[data-lock="' + had.substr(1) + '"]'); if (b) { setFx(b); } }
+}
+function useSlot(i) {
+  if (!slots[i].a || !slots[i].b) { status('این جایگاه خالی است؛ ابتدا «مشترک بین دو گروه» را بزنید'); return; }
+  runCommon(slots[i].a, slots[i].b);
+}
+function toggleSlotLock(i) {
+  if (!slots[i].a) { return; }
+  slots[i].lock = !slots[i].lock; renderSlots(); saveSoon();
+  status(slots[i].lock ? 'جفت گروه قفل شد' : 'قفل جفت گروه برداشته شد');
+}
+
+/* ======================= repair: re-test channels, working ones lose the bad mark ======================= */
+function clearBadList() {
+  var n = 0, i;
+  for (i = 0; i < view.length; i++) { if (bad[view[i].u]) { delete bad[view[i].u]; n++; } }
+  saveSoon();
+  if (st.hideBad) { rebuildView(true); } else { renderList(false); }
+  if (qList.length && P.ch) { updateQualityBar(P.ch); }
+  status('علامت خراب ' + n + ' کانال از لیست در حال نمایش پاک شد');
+}
+
+var netTimer = null;
+function applyNet() {
+  setCls($('app'), 'nonet', !st.net);
+  $('netBar').style.display = st.net ? 'block' : 'none';
+  setCls($('bNet'), 'on', st.net);
+  $('bNet').innerHTML = st.net ? 'مصرف اینترنت: روشن' : 'مصرف اینترنت: خاموش';
+  nat('n,' + (st.net ? 1 : 0));
+  if (st.net) {
+    lastRx = -1; lastRxT = now(); renderNet();
+    if (!netTimer) { netTimer = setInterval(renderNet, 1000); }
+  } else if (netTimer) { clearInterval(netTimer); netTimer = null; }
+  setTimeout(function () { sendRect(true); }, 60);
+}
+
+function repairAll() {
+  if (repairing) { status('بررسی قبلی هنوز در جریان است'); return; }
+  var list = view.slice(0), total = list.length, doneN = 0, okN = 0, badN = 0, unk = 0, idx = 0, active = 0;
+  if (!total) { status('لیستی برای بررسی نیست'); return; }
+  repairing = true; repairCancel = false;
+  function finish() {
+    repairing = false;
+    saveSoon(); if (st.hideBad) { rebuildView(true); } else { renderList(false); }
+    status('بررسی ' + (repairCancel ? 'لغو شد' : 'تمام شد') + ': ' + okN + ' سالم، ' + badN + ' خراب، ' + unk + ' نامشخص (غیر HTTP)');
+  }
+  function pump() {
+    while (active < 6 && idx < total && !repairCancel) {
+      (function (c) {
+        active++;
+        probe(c.u, function (r) {
+          active--; doneN++;
+          if (r === 1) { okN++; delete bad[c.u]; } else if (r === 0) { badN++; bad[c.u] = 1; } else { unk++; }
+          if (doneN % 10 === 0 || doneN === total) { status('بررسی کل لیست: ' + doneN + ' / ' + total); renderList(false); }
+          if ((idx >= total || repairCancel) && active === 0) { finish(); } else { pump(); }
+        });
+      })(list[idx++]);
+    }
+    if ((idx >= total || repairCancel) && active === 0 && repairing) { finish(); }
+  }
+  pump();
+}
+
+/* ======================= sources: refresh / import ======================= */
+var busy = false;
+function loadCaches(cb) {
+  var i = 1;
+  function next() {
+    if (i <= 4) {
+      var idx = i++;
+      IDB.get('src' + idx, function (txt) {
+        if (!txt) { next(); return; }
+        status('بارگذاری ' + SRC_NAMES[idx] + ' ...');
+        parseM3U(txt, idx, function (arr) { data[idx] = arr; next(); }, function (p) { status('بارگذاری ' + SRC_NAMES[idx] + ': ' + p + '%'); });
+      });
+    } else { loadCustoms(0, cb); }
+  }
+  next();
+}
+function loadCustoms(n, cb) {
+  if (n >= customs.length) { rebuildIndexes(); cb(); return; }
+  IDB.get('c' + n, function (txt) {
+    if (!txt) { loadCustoms(n + 1, cb); return; }
+    parseM3U(txt, 5, function (arr) { data[5] = data[5].concat(arr); loadCustoms(n + 1, cb); });
+  });
+}
+function refreshAll(auto) {
+  if (busy) { return; }
+  busy = true; setCls($('bRefresh'), 'on', true);
+  var i = 1, ok = 0;
+  function next() {
+    if (i > 4) {
+      busy = false; setCls($('bRefresh'), 'on', false);
+      rebuildIndexes(); rebuildView(true);
+      status('بروزرسانی تمام شد: ' + ok + ' از ۴ منبع موفق | ' + view.length + ' کانال');
+      return;
+    }
+    var idx = i++;
+    status('دریافت ' + SRC_NAMES[idx] + ' ...');
+    download(SRC_URLS[idx], function (good, txt) {
+      if (!good || txt.length < 100) { status('خطا در ' + SRC_NAMES[idx] + ': ' + txt + (auto ? '' : ' (نسخهٔ قبلی حفظ شد)')); setTimeout(next, 800); return; }
+      parseM3U(txt, idx, function (arr) {
+        if (arr.length > 0) { data[idx] = arr; ok++; IDB.put('src' + idx, txt); }
+        rebuildIndexes(); rebuildView(true); next();
+      }, function (p) { status('پردازش ' + SRC_NAMES[idx] + ': ' + p + '%'); });
+    }, 180000);
+  }
+  next();
+}
+function importDialog() {
+  openPrompt('آدرس M3U (http/https)', 'http://', function (url) {
+    if (url === null) { return; }
+    url = trim(url);
+    if (!/^https?:\/\//i.test(url)) { status('آدرس باید با http:// یا https:// شروع شود'); return; }
+    status('دریافت M3U ...');
+    download(url, function (good, txt) {
+      if (!good) { status('ورود ناموفق: ' + txt); return; }
+      parseM3U(txt, 5, function (arr) {
+        if (!arr.length) { status('کانالی در فایل پیدا نشد'); return; }
+        IDB.put('c' + customs.length, txt);
+        customs.push(url);
+        data[5] = data[5].concat(arr);
+        rebuildIndexes(); st.src = 5; st.group = ''; st.view = 0; rebuildView(false);
+        saveSoon();
+        status('ورود موفق: ' + arr.length + ' کانال به Custom افزوده شد');
+      });
+    }, 120000);
+  });
+}
+
+/* ======================= modal dialogs ======================= */
+var M = { open: false, type: '', items: [], map: [], all: [], sel: 0, cb: null, prevFx: null };
+function showModal(html) {
+  M.prevFx = lastFx;
+  $('mbox').innerHTML = html; $('modal').style.display = 'block'; M.open = true;
+}
+function closeModal() {
+  $('modal').style.display = 'none'; M.open = false;
+  var cb = M.cb; M.cb = null;
+  if (M.prevFx) { setFx(M.prevFx); }
+  return cb;
+}
+function pickRows() {
+  var h = '', i;
+  for (i = 0; i < M.items.length; i++) { h += '<div class="mi" data-i="' + i + '">' + esc(M.items[i]) + '</div>'; }
+  return h || '<div class="mi" style="color:#96a0b2">موردی پیدا نشد</div>';
+}
+function openPicker(title, items, sel0, cb) {
+  var i;
+  M.type = 'pick'; M.all = items; M.items = items.slice(0); M.map = [];
+  for (i = 0; i < items.length; i++) { M.map.push(i); }
+  M.sel = Math.max(0, Math.min(items.length - 1, sel0 || 0));
+  showModal('<h3>' + esc(title) + ' <span style="color:#96a0b2;font-size:.8rem">(' + items.length + ')</span></h3>' +
+    '<input id="mf" type="text" placeholder="جستجو در این فهرست ..." autocomplete="off">' +
+    '<div style="position:relative"><div id="mlist" style="position:relative;max-height:46vh;overflow:hidden;margin-right:2.4rem">' + pickRows() + '</div>' +
+    '<div class="mscroll"><div class="sbtn" data-m="up">▲</div><div class="sbtn" data-m="dn">▼</div></div></div>' +
+    '<div class="mrow"><button class="btn" data-m="cancel">انصراف</button></div>');
+  M.cb = cb; pickerSync();
+}
+function pickFilter() {
+  var q = ($('mf').value || '').toLowerCase(), i, items = [], map = [];
+  for (i = 0; i < M.all.length; i++) { if (!q || M.all[i].toLowerCase().indexOf(q) >= 0) { items.push(M.all[i]); map.push(i); } }
+  M.items = items; M.map = map; M.sel = 0;
+  $('mlist').innerHTML = pickRows(); $('mlist').scrollTop = 0; pickerSync();
+}
+function pickerSync() {
+  var L = $('mlist'), els = L.children, i;
+  for (i = 0; i < els.length; i++) { setCls(els[i], 'sel', i === M.sel); }
+  var el = els[M.sel];
+  if (!el) { return; }
+  var top = el.offsetTop, h = L.clientHeight;
+  if (top < L.scrollTop) { L.scrollTop = top; } else if (top + el.offsetHeight > L.scrollTop + h) { L.scrollTop = top + el.offsetHeight - h; }
+}
+function pickChoose() {
+  if (!M.items.length) { return; }
+  var orig = M.map[M.sel], cb = closeModal();
+  if (cb) { cb(orig); }
+}
+function openPrompt(title, initial, cb) {
+  M.type = 'prompt';
+  showModal('<h3>' + esc(title) + '</h3><input id="minp" type="text" value="' + esc(initial) + '">' +
+    '<div class="mrow"><button class="btn" data-m="ok">تأیید</button><button class="btn" data-m="cancel">انصراف</button></div>');
+  M.cb = cb;
+  var inp = $('minp');
+  try { inp.focus(); inp.select(); } catch (e) { }
+}
+function openConfirm(msg, cb) {
+  M.type = 'confirm';
+  showModal('<h3>' + esc(msg) + '</h3><div class="mrow"><button class="btn" data-m="yes">بله</button><button class="btn" data-m="cancel">خیر</button></div>');
+  M.cb = cb;
+}
+function modalBack() {
+  var type = M.type, cb = closeModal();
+  if (cb) { if (type === 'prompt') { cb(null); } else if (type === 'confirm') { cb(false); } }
+}
+function promptOk() { var v = $('minp').value, cb = closeModal(); if (cb) { cb(v); } }
+function handleModalKey(e) {
+  var k = e.keyCode, cb;
+  if (M.type === 'pick') {
+    if (k === 38) { M.sel = Math.max(0, M.sel - 1); pickerSync(); }
+    else if (k === 40) { M.sel = Math.min(M.items.length - 1, M.sel + 1); pickerSync(); }
+    else if (k === 33) { M.sel = Math.max(0, M.sel - 8); pickerSync(); }
+    else if (k === 34) { M.sel = Math.min(M.items.length - 1, M.sel + 8); pickerSync(); }
+    else if (k === 13) { pickChoose(); }
+    else if (k === 27 || k === 10009 || k === 461) { closeModal(); }
+    else { return; }
+    e.preventDefault();
+  } else if (M.type === 'prompt') {
+    if (k === 13) { promptOk(); e.preventDefault(); }
+    else if (k === 27 || k === 10009 || k === 461) { modalBack(); e.preventDefault(); }
+  } else if (M.type === 'confirm') {
+    if (k === 13) { cb = closeModal(); if (cb) { cb(true); } }
+    else if (k === 27 || k === 10009 || k === 461) { modalBack(); }
+    e.preventDefault();
+  }
+}
+function modalClick(ev) {
+  var el = ev.target, box = $('mbox');
+  while (el && el !== box && !el.getAttribute('data-m') && !hasCls(el, 'mi')) { el = el.parentNode; }
+  if (!el || el === box) { return; }
+  if (hasCls(el, 'mi')) {
+    var i = parseInt(el.getAttribute('data-i'), 10);
+    if (M.type === 'pick' && !isNaN(i)) { M.sel = i; pickChoose(); }
+    return;
+  }
+  var a = el.getAttribute('data-m');
+  if (a === 'up') { M.sel = Math.max(0, M.sel - 5); pickerSync(); }
+  else if (a === 'dn') { M.sel = Math.min(M.items.length - 1, M.sel + 5); pickerSync(); }
+  else if (a === 'cancel') { modalBack(); }
+  else if (a === 'ok') { promptOk(); }
+  else if (a === 'yes') { var cb = closeModal(); if (cb) { cb(true); } }
+}
+
+/* ======================= focus (D-pad spatial navigation) ======================= */
+var lastFx = null;
+function fxVisible(el) { return el.offsetWidth > 0 && el.offsetHeight > 0; }
+function fxAll() {
+  var a = document.querySelectorAll('.fx'), out = [], i;
+  for (i = 0; i < a.length; i++) { if (fxVisible(a[i])) { out.push(a[i]); } }
+  return out;
+}
+function setFx(el) {
+  var a = document.querySelectorAll('.fcs'), i;
+  for (i = 0; i < a.length; i++) { delCls(a[i], 'fcs'); }
+  addCls(el, 'fcs'); lastFx = el;
+  try { el.focus(); } catch (e) { }
+  var c = $('ctl');
+  if (c.contains(el)) {
+    var r = el.getBoundingClientRect(), cr = c.getBoundingClientRect();
+    if (r.bottom > cr.bottom) { c.scrollTop += r.bottom - cr.bottom + 4; } else if (r.top < cr.top) { c.scrollTop -= cr.top - r.top + 4; }
+  }
+}
+function curFx() {
+  var a = document.activeElement;
+  while (a && a !== document.body) { if (hasCls(a, 'fx')) { return a; } a = a.parentNode; }
+  return (lastFx && fxVisible(lastFx)) ? lastFx : $('list');
+}
+function moveFocus(dir) {
+  var cur = curFx(), cr = cur.getBoundingClientRect(), all = fxAll(), best = null, bs = 1e9, i;
+  for (i = 0; i < all.length; i++) {
+    var el = all[i];
+    if (el === cur) { continue; }
+    var r = el.getBoundingClientRect(), d, ov;
+    if (dir === 'right') { if (r.left < cr.right - 4) { continue; } d = r.left - cr.right; ov = Math.min(r.bottom, cr.bottom) - Math.max(r.top, cr.top) > 2; }
+    else if (dir === 'left') { if (r.right > cr.left + 4) { continue; } d = cr.left - r.right; ov = Math.min(r.bottom, cr.bottom) - Math.max(r.top, cr.top) > 2; }
+    else if (dir === 'down') { if (r.top < cr.bottom - 4) { continue; } d = r.top - cr.bottom; ov = Math.min(r.right, cr.right) - Math.max(r.left, cr.left) > 2; }
+    else { if (r.bottom > cr.top + 4) { continue; } d = cr.top - r.bottom; ov = Math.min(r.right, cr.right) - Math.max(r.left, cr.left) > 2; }
+    if (d < 0) { d = 0; }
+    var score = d + (ov ? 0 : 400);
+    if (score < bs) { bs = score; best = el; }
+  }
+  if (best) { setFx(best); }
+}
+
+/* ======================= actions ======================= */
+function playSelected() {
+  var c = view[sel];
+  if (!c) { return; }
+  if (P.ch && P.ch.u === c.u && !P.stopped) { toggleFull(); } else { play(c, true, false); }
+}
+function openGroupPicker() {
+  var items = [ALLG].concat(groupsView()), i = items.indexOf(st.group || ALLG);
+  openPicker('انتخاب گروه (' + SRC_NAMES[st.src] + ')', items, i < 0 ? 0 : i, function (n) {
+    st.group = n === 0 ? '' : items[n]; st.view = 0; rebuildView(false);
+  });
+}
+function act(name) {
+  switch (name) {
+    case 'prev': step(-1); break;
+    case 'next': step(1); break;
+    case 'playpause': togglePause(); break;
+    case 'stop': stopPlayback('متوقف شد'); break;
+    case 'full': if (P.ch) { toggleFull(); } else { status('ابتدا یک کانال را پخش کنید'); } break;
+    case 'nametag': st.nameTag = !st.nameTag; updateNameTag(); saveSoon(); break;
+    case 'fav': toggleFav(); break;
+    case 'bad': toggleBad(); break;
+    case 'hidebad': st.hideBad = !st.hideBad; rebuildView(true); break;
+    case 'repairall': repairAll(); break;
+    case 'clearbad': clearBadList(); break;
+    case 'netmeter': break;
+    case 'hlsmode': st.hlsMode = st.hlsMode ? 0 : 1; $('bHls').innerHTML = fa('حالت HLS:') + ' ' + (st.hlsMode ? 'hls.js' : 'خودکار'); status(st.hlsMode ? 'استریم‌های HLS با hls.js پخش می‌شوند' : 'استریم‌های HLS با پخش‌کنندهٔ خود تلویزیون (در صورت نبودن، hls.js)'); saveSoon(); if (P.ch) { play(P.ch, false, true); } break;
+    case 'retries': st.retries = (st.retries + 1) % 3; $('bRetry').innerHTML = fa('تلاش مجدد:') + ' ' + st.retries; status('تعداد تلاش مجدد پیش از علامت خراب: ' + st.retries); saveSoon(); break;
+    case 'pmode':
+      if (!NATIVE) { status('پخش‌کنندهٔ بومی فقط در برنامهٔ اندروید در دسترس است'); break; }
+      st.pweb = !st.pweb; applyPlayerMode(); saveSoon();
+      if (P.ch) { var pc = P.ch; play(pc, false, true); }
+      status(st.pweb ? 'پخش با پخش‌کنندهٔ وب (HTML5)' : 'پخش با پخش‌کنندهٔ بومی اندروید');
+      break;
+    case 'recent': setView(st.view === 2 ? 0 : 2); break;
+    case 'common': if (st.view === 3) { setView(0); } else { showCommon(); } break;
+    case 'rename': renameBank(); break;
+    case 'refresh': refreshAll(false); break;
+    case 'import': importDialog(); break;
+    case 'usagereset':
+      openConfirm('مصرف کل از ' + pdate(U.start) + ' (' + fmtBytes(U.total) + ') صفر شود؟', function (yes) {
+        if (!yes) { return; }
+        U.start = now(); U.total = 0; saveUsage(); renderNet(); status('مصرف کل ریست شد؛ شمارش از ' + pdate(U.start));
+      });
+      break;
+    case 'startopt':
+      st.startIdx = (st.startIdx + 1) % START_OPTS.length;
+      $('bStart').innerHTML = fa('مهلت شروع:') + ' ' + START_OPTS[st.startIdx] + 's';
+      status('مهلت شروع استریم: ' + START_OPTS[st.startIdx] + ' ثانیه'); saveSoon();
+      break;
+  }
+}
+function activate(el) {
+  if (el === $('list')) { playSelected(); return; }
+  if (hasCls(el, 'btn')) {
+    var a = el.getAttribute('data-act'), q = el.getAttribute('data-q'), tb = el.getAttribute('data-tab'),
+      sl = el.getAttribute('data-slot'), lk = el.getAttribute('data-lock');
+    if (a) { act(a); } else if (q !== null) { playQuality(parseInt(q, 10)); } else if (tb !== null) { selectTab(parseInt(tb, 10)); }
+    else if (sl !== null) { useSlot(parseInt(sl, 10)); } else if (lk !== null) { toggleSlotLock(parseInt(lk, 10)); }
+    return;
+  }
+  if (el.id === 'spSrc') { cycleSrc(1); } else if (el.id === 'spGrp') { if (st.view === 3) { showCommon(); } else { openGroupPicker(); } } else if (el.id === 'q' || el.id === 'qg') { el.focus(); }
+}
+function qStep(d) {
+  var i, cur = -1;
+  for (i = 0; i < qList.length; i++) { if (P.ch && qList[i].u === P.ch.u) { cur = i; } }
+  if (cur < 0 || qList.length < 2) { return; }
+  playQuality((cur + d + qList.length) % qList.length);
+}
+
+/* ======================= keys ======================= */
+var KMAP = { 403: 183, 404: 184, 405: 185, 406: 186, 427: 166, 428: 167, 415: 126, 19: 127, 413: 86, 417: 87, 412: 88, 179: 85, 10252: 85 };
+function onKey(e) {
+  var k = e.keyCode, t = e.target, inInput = !!(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA'));
+  if (M.open) { handleModalKey(e); return; }
+  if (KMAP[k]) { window.__key(KMAP[k]); e.preventDefault(); return; }
+  if (k === 27 || k === 10009 || k === 461 || (k === 8 && !inInput)) { window.__back(); e.preventDefault(); return; }
+  if (P.fs) {
+    if (k === 38 || k === 33) { step(-1); } else if (k === 40 || k === 34) { step(1); }
+    else if (k === 37) { qStep(-1); } else if (k === 39) { qStep(1); }
+    else if (k === 13 || k === 27) { toggleFull(); } else { return; }
+    e.preventDefault(); return;
+  }
+  if (k === 33) { step(-1); e.preventDefault(); return; }
+  if (k === 34) { step(1); e.preventDefault(); return; }
+  if (!inInput) {
+    if (k === 53) { cycleSrc(-1); e.preventDefault(); return; }
+    if (k === 54) { cycleSrc(1); e.preventDefault(); return; }
+    if (k === 56) { cycleGroup(-1); e.preventDefault(); return; }
+    if (k === 57) { cycleGroup(1); e.preventDefault(); return; }
+  }
+  var cur = curFx();
+  if (k === 13) {
+    if (inInput) { t.blur(); if (t.id === 'qg') { openGroupPicker(); } else { setFx($('list')); } } else { activate(cur); }
+    e.preventDefault(); return;
+  }
+  if (k >= 37 && k <= 40) {
+    var dir = k === 37 ? 'left' : (k === 38 ? 'up' : (k === 39 ? 'right' : 'down'));
+    if (inInput && (dir === 'left' || dir === 'right')) { return; }
+    if (cur === $('list')) {
+      if (dir === 'down') { setSel(sel + 1); } else if (dir === 'up' && sel > 0) { setSel(sel - 1); } else if (dir !== 'down') { moveFocus(dir); }
+    } else if (cur.id === 'spSrc' && (dir === 'left' || dir === 'right')) { cycleSrc(dir === 'right' ? 1 : -1); }
+    else if (cur.id === 'spGrp' && (dir === 'left' || dir === 'right')) { cycleGroup(dir === 'right' ? 1 : -1); }
+    else { moveFocus(dir); }
+    e.preventDefault();
+  }
+}
+
+/* ======================= hooks called by the native shell ======================= */
+window.__back = function () {
+  if (M.open) { modalBack(); return; }
+  if (repairing) { repairCancel = true; status('لغو بررسی ...'); return; }
+  if (P.fs) { toggleFull(); return; }
+  if (st.view !== 0) { setView(0); return; }
+  var t = now();
+  if (t - lastBackT < 2000) { try { history.back(); } catch (e) { } try { window.close(); } catch (e2) { } return; }
+  lastBackT = t;
+  status('برای خروج، دوباره Back بزنید');
+};
+var lastBackT = 0;
+window.__key = function (code) {
+  if (M.open) { return; }
+  switch (code) {
+    case 166: case 87: step(1); break;
+    case 167: case 88: step(-1); break;
+    case 183: if (P.ch) { toggleFull(); } break;
+    case 184: act('nametag'); break;
+    case 185: toggleFav(); break;
+    case 186: toggleBad(); break;
+    case 85: case 126: case 127: togglePause(); break;
+    case 86: stopPlayback('متوقف شد'); break;
+  }
+};
+window.__pause = function () {
+  suspended = true; saveAll();
+  try { if (video) { video.pause(); } } catch (e) { }
+};
+window.__resume = function () {
+  suspended = false;
+  if (P.ch && !P.stopped) { P.userPaused = false; play(P.ch, false, true); }
+};
+
+/* ======================= boot ======================= */
+function applySession() {
+  var s = LS.get('session', null);
+  if (!s) { return null; }
+  st.src = (s.src >= 0 && s.src < 6) ? s.src : 0; st.group = s.group || ''; st.q = s.q || '';
+  st.bank = (s.bank >= 0 && s.bank < 5) ? s.bank : 0; st.hideBad = !!s.hideBad; st.nameTag = !!s.nameTag;
+  var v = s.view || 0;
+  if (v === 3) {
+    if (s.commonA && s.commonB) { commonA = s.commonA; commonB = s.commonB; commonList = buildCommon(commonA, commonB).list; } else { v = 0; }
+  }
+  st.view = (v >= 0 && v <= 3) ? v : 0;
+  st.gq = s.gq || '';
+  suppressSearch = true; $('q').value = st.q; $('qg').value = st.gq; suppressSearch = false;
+  return s;
+}
+function afterLoad() {
+  var s = applySession();
+  rebuildView(false);
+  updateNameTag();
+  if (s && s.sel) { var i; for (i = 0; i < view.length; i++) { if (view[i].u === s.sel) { setSel(i); break; } } }
+  if (s && s.play && s.play.u) {
+    var c = null, j, k;
+    for (j = 0; j < view.length && !c; j++) { if (view[j].u === s.play.u) { c = view[j]; } }
+    for (k = 1; k <= 5 && !c; k++) { for (j = 0; j < data[k].length; j++) { if (data[k][j].u === s.play.u) { c = data[k][j]; break; } } }
+    if (!c) { c = mkMin(s.play, 0); }
+    selectChannel(c);
+    play(c, true, false);
+  }
+  var total = data[1].length + data[2].length + data[3].length + data[4].length + data[5].length;
+  if (total === 0) { refreshAll(true); }
+  setFx($('list'));
+}
+function boot() {
+  initVideo();
+  loadState();
+  var probeRow = document.createElement('div');
+  probeRow.className = 'row'; probeRow.style.visibility = 'hidden'; $('listInner').appendChild(probeRow);
+  ROWH = probeRow.offsetHeight || 40; $('listInner').removeChild(probeRow);
+  $('bStart').innerHTML = fa('مهلت شروع:') + ' ' + START_OPTS[st.startIdx] + 's';
+  $('bRetry').innerHTML = fa('تلاش مجدد:') + ' ' + st.retries;
+  $('bHls').innerHTML = fa('حالت HLS:') + ' ' + (st.hlsMode ? 'hls.js' : 'خودکار');
+  renderSlots(); renderTabs(); renderSpinners();
+  applyPlayerMode(); applyNet();
+  document.addEventListener('keydown', onKey, true);
+  $('list').addEventListener('click', function (ev) {
+    var lr = $('list').getBoundingClientRect(), i = Math.floor((ev.clientY - lr.top + $('list').scrollTop) / ROWH);
+    if (i >= 0 && i < view.length) { setSel(i); }
+  }, false);
+  $('list').addEventListener('wheel', function (ev) { setSel(sel + (ev.deltaY > 0 ? 3 : -3)); ev.preventDefault(); }, false);
+  document.addEventListener('click', function (ev) {
+    var el = ev.target;
+    while (el && el !== document.body && !hasCls(el, 'fx')) { el = el.parentNode; }
+    if (el && hasCls(el, 'fx')) {
+      setFx(el);
+      if (el.id === 'spSrc' || el.id === 'spGrp') {
+        var sr = el.getBoundingClientRect(), fx = (ev.clientX - sr.left) / sr.width;
+        if (el.id === 'spSrc') { cycleSrc(fx < 0.5 ? -1 : 1); }
+        else if (fx < 0.25) { cycleGroup(-1); }
+        else if (fx > 0.75) { cycleGroup(1); }
+        else if (st.view === 3) { showCommon(); } else { openGroupPicker(); }
+        return;
+      }
+      activate(el);
+    }
+  }, false);
+  var qt = null;
+  $('q').addEventListener('input', function () {
+    if (suppressSearch) { return; }
+    if (qt) { clearTimeout(qt); }
+    qt = setTimeout(function () { st.q = $('q').value; rebuildView(false); }, 300);
+  });
+  window.addEventListener('resize', function () { renderList(true); sendRect(false); });
+  // ---- pointer ("mouse mode" of the TV remote): every control is reachable with clicks only ----
+  var ptrOn = false;
+  document.addEventListener('mousemove', function () { if (!ptrOn) { ptrOn = true; addCls(document.documentElement, 'ptr'); } }, false);
+  $('mbox').addEventListener('click', modalClick, false);
+  $('mbox').addEventListener('input', function (ev) { if (ev.target && ev.target.id === 'mf') { pickFilter(); } }, false);
+  function hold(id, fn) {
+    var el = $(id), t = null, iv = null;
+    function stop() { if (t) { clearTimeout(t); t = null; } if (iv) { clearInterval(iv); iv = null; } }
+    el.addEventListener('mousedown', function (ev) { fn(); stop(); t = setTimeout(function () { iv = setInterval(fn, 90); }, 350); ev.preventDefault(); }, false);
+    el.addEventListener('mouseup', stop, false); el.addEventListener('mouseleave', stop, false);
+  }
+  hold('lsUp', function () { setSel(sel - 6); });
+  hold('lsDn', function () { setSel(sel + 6); });
+  $('lsTrack').addEventListener('click', function (ev) {
+    var tr = $('lsTrack').getBoundingClientRect();
+    setSel(Math.round(((ev.clientY - tr.top) / tr.height) * (view.length - 1)));
+  }, false);
+  $('videoWrap').addEventListener('click', function () { if (P.ch && !P.stopped) { toggleFull(); } }, false);
+  $('fsx').addEventListener('click', function (ev) { if (P.fs) { toggleFull(); } ev.stopPropagation(); }, false);
+  var gt = null;
+  $('qg').addEventListener('input', function () {
+    if (suppressSearch) { return; }
+    if (gt) { clearTimeout(gt); }
+    gt = setTimeout(function () {
+      st.gq = $('qg').value;
+      var gs = groupsView();
+      if (st.gq && gs.length === 1 && st.view === 0) { st.group = gs[0]; rebuildView(false); }
+      else { renderSpinners(); status(st.gq ? gs.length + ' گروه با «' + st.gq + '» پیدا شد' : 'جستجوی گروه پاک شد'); }
+      saveSoon();
+    }, 300);
+  });
+  setInterval(saveAll, 30000);
+  setFx($('list'));
+  status('در حال بارگذاری ...');
+  IDB.open(function (ok) {
+    if (!ok) { status('کش آفلاین در دسترس نیست؛ لیست‌ها از اینترنت گرفته می‌شود'); }
+    loadCaches(function () { afterLoad(); });
+  });
+}
+
+window.VN = { st: st, data: data, bad: bad, favBanks: favBanks, slots: slots, P: P,
+  get view() { return view; }, get sel() { return sel; }, act: act, setSel: setSel, play: play, rebuildView: rebuildView,
+  refreshAll: refreshAll, buildCommon: buildCommon, runCommon: runCommon, probe: probe, fail: fail, saveAll: saveAll };
+
+if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', boot, false); } else { boot(); }
+})();
+
+</script>
+</body>
+</html>
